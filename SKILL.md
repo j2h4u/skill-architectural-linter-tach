@@ -153,17 +153,21 @@ Treat the work as a replacement migration:
    especially forbidden external-package ownership or custom contracts.
 5. Replace those gaps with Tach if current docs support it, or with a focused
    complementary check.
-6. Run both tools only while replacement coverage is incomplete.
-7. Remove import-linter, its dependency, configuration, cache handling, and CI
-   commands once useful coverage is equivalent or stronger.
+6. For an uncertain migration, run the replacement in report-only mode while
+   the existing gate still blocks. Compare rule by rule: confirm the
+   replacement rejects the intended violations, and keep advisory findings
+   separate from blocking rules.
+7. Remove superseded contracts and CI commands once replacement coverage is
+   proven. Remove the tool, dependency, and cache only if no useful contract
+   remains.
 
 Do not assume Tach completely supersedes import-linter. They overlap heavily on
 first-party dependency governance, but import-linter can still be the better
 fit for some forbidden external-package rules until Tach grows equivalent
 semantics or a smaller repository-specific check replaces the contract.
 
-Do not maintain both tools indefinitely without a named coverage gap and a
-removal condition.
+Keep both tools only when they enforce distinct, named contracts. Do not keep
+the same rule in both after the migration.
 
 ### Legacy Without Architecture Linting
 
@@ -202,7 +206,7 @@ That approves accidental dependencies instead of governing them.
 
 Verify exact semantics in current documentation, then choose deliberately:
 
-- Set exact `source_roots`.
+- Set exact, non-overlapping `source_roots`.
 - Prefer `root_module = "forbid"` when first-party files are explicitly
   modelled.
 - Set `forbid_circular_dependencies = true`.
@@ -272,15 +276,27 @@ rules.
 
 ### Verify Enforcement
 
-When adopting Tach or changing a public interface, trace the real local and
-required CI commands to `tach check`. The default checks both dependency edges
-and interfaces; verify that wrappers or flags do not drop either check.
+When adopting Tach or changing a boundary, trace the real local and required CI
+commands to `tach check`. The default checks both dependency edges and
+interfaces; verify that wrappers or flags do not drop either check.
 
-When adding or changing an interface, run the same local gate in a disposable
-copy of the project. Confirm that an exposed import passes. From the same
-caller, import an existing unexposed symbol from the same module; the module
-dependency is already allowed. Confirm that the gate fails for the public
-interface violation, not for a different rule. Discard the copy.
+Check the analysis scope before trusting a pass:
+
+- Each analyzed file must resolve under exactly one source root. Do not add
+  `"."` alongside `"src"` to cover tests:
+  [overlapping roots can silently miss violations](https://github.com/tach-org/tach/issues/967).
+- Between workspace distributions, [`tach check` may not see the edge](https://github.com/tach-org/tach/issues/942).
+  `tach check-external` can validate package declarations, but that alone does
+  not enforce dependency direction. Probe a forbidden import across the actual
+  package boundary before claiming it is protected.
+
+When adding or changing a rule, run the same local gate in a disposable copy.
+First confirm an allowed import passes. Then try an import the new rule should
+reject and verify it fails for the intended reason. For an interface, import an
+existing unexposed symbol along an allowed module edge. For
+`cannot_depend_on`, import the actual forbidden module: a
+[misspelled rule target can pass validation](https://github.com/tach-org/tach/issues/876).
+Discard the copy.
 See the [working QA template configuration](https://github.com/j2h4u/python-docker-service-template/blob/main/tach.toml)
 for a minimal example.
 
