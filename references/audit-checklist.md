@@ -76,7 +76,12 @@ evidence.
 
 ### Existing Governance
 
-- [ ] Inspect `tach.toml` and all `tach.domain.toml` files.
+- [ ] Record separately whether Tach is installed, what `tach.toml` and any
+      `tach.domain.toml` files declare, what the required gate runs, and what
+      behavior was observed. For public interfaces, name the actual exposed
+      symbols and callers. A passing run alone does not prove a forbidden
+      import is rejected. See [Verify Enforcement](../SKILL.md#verify-enforcement)
+      for a disposable probe when implementing changes.
 - [ ] Inspect import-linter or other architecture contracts.
 - [ ] Inspect custom architecture checks.
 - [ ] Inspect CI, pre-commit, task-runner commands, and local hooks.
