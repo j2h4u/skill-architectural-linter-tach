@@ -270,6 +270,20 @@ Use pre-commit for fast local feedback, but keep CI authoritative. A command in
 a task runner is not governance without required checks and protected merge
 rules.
 
+### Verify Enforcement
+
+When adopting Tach or changing a public interface, trace the real local and
+required CI commands to `tach check`. The default checks both dependency edges
+and interfaces; verify that wrappers or flags do not drop either check.
+
+When adding or changing an interface, run the same local gate in a disposable
+copy of the project. Confirm that an exposed import passes. From the same
+caller, import an existing unexposed symbol from the same module; the module
+dependency is already allowed. Confirm that the gate fails for the public
+interface violation, not for a different rule. Discard the copy.
+See the [working QA template configuration](https://github.com/j2h4u/python-docker-service-template/blob/main/tach.toml)
+for a minimal example.
+
 ## Maintain Architecture After Adoption
 
 Once Tach is installed and enforced, read
