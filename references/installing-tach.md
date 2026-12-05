@@ -38,8 +38,12 @@ Avoid relying only on an unpinned global installation for a required CI gate.
 Installing Tach also registers a pytest plugin. By default it reports
 impact-analysis information while still running the full suite.
 
-If the repository is not adopting Tach test selection, verify normal pytest
-behavior and disable the plugin explicitly when desired:
+Keep the normal test selection in required verification. Use Tach's impact
+analysis as advisory output or for optional local runs, not as a substitute
+for the required suite. It can miss
+[directly changed tests](https://github.com/tach-org/tach/issues/963) and
+[tests affected by a fixture change](https://github.com/tach-org/tach/issues/964).
+When not using the plugin, disable it explicitly:
 
 ```toml
 [tool.pytest.ini_options]
