@@ -72,6 +72,12 @@ the least permissive migration strategy the codebase can sustain. After
 adoption, use the gate during every structural change and continuously shrink
 interfaces, dependency edges, and explicit architecture debt.
 
+For substantial architecture audits, migrations, or structural refactors, use
+the [independent workflow](references/independent-workflow.md) within the selected
+mode. Check product ownership and dependency boundaries against evidence, then
+verify that the proposed gate rejects forbidden edges and preserves supported
+behavior. A single lint run or small edit needs no team.
+
 ## Select the Operating Mode
 
 Choose the mode before changing files.
